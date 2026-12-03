@@ -1,6 +1,6 @@
 [package]
 name = "kiprim"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 description = "CLI for KIPRIM DC310S / DC605S bench power supplies over USB serial"
 repository = "https://github.com/RaulSimpetru/kiprim-rs"
