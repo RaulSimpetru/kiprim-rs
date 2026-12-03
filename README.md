@@ -17,11 +17,15 @@ This is a Rust port of [pasrom/kiprim-psu](https://github.com/pasrom/kiprim-psu)
 
 ## Install
 
+Download a binary for macOS, Linux (static, x86_64 and ARM64) or Windows from
+[Releases](https://github.com/RaulSimpetru/kiprim-rs/releases), or build it:
+
 ```bash
 cargo install --git https://github.com/RaulSimpetru/kiprim-rs
 ```
 
-The release binary is about 400 KB.
+The release binary is about 400 KB. The macOS binaries are not signed: after
+downloading, run `xattr -d com.apple.quarantine kiprim` once.
 
 ## Use
 
