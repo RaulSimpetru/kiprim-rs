@@ -33,3 +33,22 @@ jobs:
         with:
           files: kiprim-*
           generate_release_notes: true
+
+  # Point the Homebrew formula at this tag. Needs TAP_DEPLOY_KEY: the private
+  # half of a deploy key with write access to RaulSimpetru/homebrew-tap.
+  homebrew:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: RaulSimpetru/homebrew-tap
+          ssh-key: ${{ secrets.TAP_DEPLOY_KEY }}
+      - run: |
+          url=https://github.com/${{ github.repository }}/archive/refs/tags/${{ github.ref_name }}.tar.gz
+          sha=$(curl -fsSL "$url" | sha256sum | cut -d' ' -f1)
+          sed -i -E "s|^  url \".*\"|  url \"$url\"|; s|^  sha256 \".*\"|  sha256 \"$sha\"|" Formula/kiprim.rb
+          git diff --stat
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "kiprim ${GITHUB_REF_NAME#v}" && git push
