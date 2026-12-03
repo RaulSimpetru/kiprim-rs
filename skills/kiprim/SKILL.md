@@ -8,7 +8,7 @@ description: Use when controlling a KIPRIM DC310S or DC605S bench power supply (
 `kiprim` is a single binary (https://github.com/RaulSimpetru/kiprim-rs).
 Install it with `brew install raulsimpetru/tap/kiprim` or
 `cargo install --git https://github.com/RaulSimpetru/kiprim-rs`.
-If `kiprim` is not on PATH, try `~/.cargo/bin/kiprim`.
+If `kiprim` is not on PATH, try `/opt/homebrew/bin/kiprim` or `~/.cargo/bin/kiprim`.
 
 It finds the supply by its CH340 USB bridge (VID 1A86, PID 7523); pass
 `--port` when more than one CH340 is attached. The model comes from `*idn?`,
@@ -19,7 +19,9 @@ and the guards follow it: DC310S 30 V / 10 A, DC605S 60 V / 5 A.
 1. **Never switch the output on unless the user asked for it in this
    conversation**, and only after you have told them the voltage, current
    limit, OVP and OCP it will start with. A device may be connected. Do not
-   pass `--yes` on your own initiative.
+   pass `--yes` on your own initiative. "Get it ready", "check it works" or
+   "set it up for X" is not a request to switch it on: prepare it as below
+   and leave the output OFF.
 2. Run `kiprim status` before changing anything, and note the values so you
    can put them back.
 3. Set protection before raising the voltage: `set-vlimit` just above the load's
@@ -31,6 +33,19 @@ and the guards follow it: DC310S 30 V / 10 A, DC605S 60 V / 5 A.
    step 2 and show the user `kiprim status` at the end.
 6. `raw` skips the setpoint guards. Use it only for queries or for commands
    the CLI does not have.
+
+## Preparing the supply for a load
+
+Given the load's voltage and maximum current:
+
+1. `kiprim status`, and note the values.
+2. `kiprim set-vlimit` about 10% above the load voltage, then
+   `kiprim set-climit` at the load's maximum current.
+3. `kiprim set-voltage` and `kiprim set-current` for the load.
+4. `kiprim status` again, and show the user the setpoints, OVP, OCP and
+   `Output : OFF`.
+
+The CLI reads each setpoint back, so a command that exits 0 took effect.
 
 ## Commands
 
