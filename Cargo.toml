@@ -1,0 +1,17 @@
+[package]
+name = "kiprim"
+version = "0.1.0"
+edition = "2021"
+description = "CLI for KIPRIM DC310S / DC605S bench power supplies over USB serial"
+repository = "https://github.com/RaulSimpetru/kiprim-rs"
+license = "MIT"
+
+[dependencies]
+serialport = { version = "4", default-features = false }
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"
