@@ -228,18 +228,8 @@ fn run() -> Res<()> {
         }
         "set-voltage" => { let m = p.max_v; println!("voltage = {:.3} V", p.set("voltage", val(1)?, m)?) }
         "set-current" => { let m = p.max_a; println!("current = {:.3} A", p.set("current", val(1)?, m)?) }
-        "set-vlimit" => {
-            let m = p.max_v;
-            check("OVP", val(1)?, m)?;
-            p.write(&format!("voltage:limit {:.3}", val(1)?))?;
-            println!("OVP = {:.3} V", p.num("voltage:limit?")?);
-        }
-        "set-climit" => {
-            let m = p.max_a;
-            check("OCP", val(1)?, m)?;
-            p.write(&format!("current:limit {:.3}", val(1)?))?;
-            println!("OCP = {:.3} A", p.num("current:limit?")?);
-        }
+        "set-vlimit" => { let m = p.max_v; println!("OVP = {:.3} V", p.set("voltage:limit", val(1)?, m)?) }
+        "set-climit" => { let m = p.max_a; println!("OCP = {:.3} A", p.set("current:limit", val(1)?, m)?) }
         "output" => {
             let on = match args.get(1).map(String::as_str) {
                 Some("on") => true,
