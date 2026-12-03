@@ -18,6 +18,8 @@ jobs:
           - { os: ubuntu-24.04-arm, target: aarch64-unknown-linux-musl }
           - { os: windows-latest, target: x86_64-pc-windows-msvc }
     runs-on: ${{ matrix.os }}
+    env:
+      HAS_CERT: ${{ secrets.DEVELOPER_ID_CERTIFICATE_BASE64 != '' }}
     steps:
       - uses: actions/checkout@v4
       - run: rustup target add ${{ matrix.target }}
@@ -25,6 +27,32 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y musl-tools
       - run: cargo test --release
       - run: cargo build --release --target ${{ matrix.target }}
+      - name: sign and notarize (macOS)
+        if: runner.os == 'macOS' && env.HAS_CERT == 'true'
+        env:
+          CERT: ${{ secrets.DEVELOPER_ID_CERTIFICATE_BASE64 }}
+          CERT_PASSWORD: ${{ secrets.DEVELOPER_ID_CERTIFICATE_PASSWORD }}
+          IDENTITY: ${{ secrets.DEVELOPER_ID_APPLICATION }}
+          KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
+          API_KEY: ${{ secrets.APPLE_API_KEY_BASE64 }}
+          API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          API_ISSUER: ${{ secrets.APPLE_API_ISSUER_ID }}
+        run: |
+          kc=$RUNNER_TEMP/sign.keychain-db
+          echo "$CERT" | base64 --decode > $RUNNER_TEMP/cert.p12
+          echo "$API_KEY" | base64 --decode > $RUNNER_TEMP/key.p8
+          security create-keychain -p "$KEYCHAIN_PASSWORD" $kc
+          security set-keychain-settings -lut 21600 $kc
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" $kc
+          security import $RUNNER_TEMP/cert.p12 -k $kc -P "$CERT_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$KEYCHAIN_PASSWORD" $kc
+          security list-keychains -d user -s $kc
+          bin=target/${{ matrix.target }}/release/kiprim
+          codesign --force --options runtime --timestamp --sign "$IDENTITY" $bin
+          ditto -c -k $bin $RUNNER_TEMP/notarize.zip
+          xcrun notarytool submit $RUNNER_TEMP/notarize.zip --key $RUNNER_TEMP/key.p8 \
+            --key-id "$API_KEY_ID" --issuer "$API_ISSUER" --wait
+          codesign --verify --strict --verbose=2 $bin
       - name: package
         shell: bash
         run: |

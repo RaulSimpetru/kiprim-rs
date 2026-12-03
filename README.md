@@ -21,11 +21,22 @@ Download a binary for macOS, Linux (static, x86_64 and ARM64) or Windows from
 [Releases](https://github.com/RaulSimpetru/kiprim-rs/releases), or build it:
 
 ```bash
+brew install raulsimpetru/tap/kiprim
+# or
 cargo install --git https://github.com/RaulSimpetru/kiprim-rs
 ```
 
-The release binary is about 400 KB. The macOS binaries are not signed: after
-downloading, run `xattr -d com.apple.quarantine kiprim` once.
+The release binary is about 400 KB. The macOS binaries are signed with a
+Developer ID and notarized.
+
+## Agent skill
+
+[`skills/kiprim`](skills/kiprim/SKILL.md) teaches Claude Code or Codex to drive the
+supply with this CLI, with rules for when it may switch the output on. Link it in:
+
+```bash
+ln -s "$PWD/skills/kiprim" ~/.claude/skills/kiprim
+```
 
 ## Use
 
