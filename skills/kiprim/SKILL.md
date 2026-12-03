@@ -24,9 +24,9 @@ and the guards follow it: DC310S 30 V / 10 A, DC605S 60 V / 5 A.
    and leave the output OFF.
 2. Run `kiprim status` before changing anything, and note the values so you
    can put them back.
-3. Set protection before raising the voltage: `set-vlimit` just above the load's
-   voltage and `set-climit` at the most the load may draw. The supply accepts a
-   voltage setpoint above OVP and only trips once the output exceeds it.
+3. Set protection before raising the voltage, using the numbers in the next
+   section. The supply accepts a voltage setpoint above OVP and only trips once
+   the output exceeds it.
 4. Use `--max-voltage` / `--max-current` to keep a load from being given
    more than it can take.
 5. If you changed setpoints only to test something, restore the values from
@@ -36,12 +36,23 @@ and the guards follow it: DC310S 30 V / 10 A, DC605S 60 V / 5 A.
 
 ## Preparing the supply for a load
 
-Given the load's voltage and maximum current:
+Given the load's voltage V and its normal maximum current I:
+
+| Setting | Value | Why |
+|---|---|---|
+| `set-voltage` | V | the load's voltage |
+| `set-vlimit` (OVP) | V + 10% | trips on an overshoot without tripping on normal ripple |
+| `set-current` | I + 30% | room for start-up and motor surges; above this the supply limits current and the voltage sags |
+| `set-climit` (OCP) | `set-current` + 10% | a backstop that cuts the output if current limiting fails |
+
+Example: 6 V, 1.5 A load → voltage 6, OVP 6.6, current 1.95, OCP 2.15.
+Round to two decimals. If the user gives a hard maximum for the load or its
+wiring, keep both current values at or below it, even if that leaves less
+headroom, and say so.
 
 1. `kiprim status`, and note the values.
-2. `kiprim set-vlimit` about 10% above the load voltage, then
-   `kiprim set-climit` at the load's maximum current.
-3. `kiprim set-voltage` and `kiprim set-current` for the load.
+2. `kiprim set-vlimit` and `kiprim set-climit` from the table.
+3. `kiprim set-voltage` and `kiprim set-current` from the table.
 4. `kiprim status` again, and show the user the setpoints, OVP, OCP and
    `Output : OFF`.
 
