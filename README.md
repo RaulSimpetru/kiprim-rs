@@ -1,66 +1,40 @@
+<div align="center">
+
+<img src="docs/logo.svg" width="88" alt="">
+
 # kiprim
 
-**Run a KIPRIM bench supply from your terminal.**
+**Run a KIPRIM bench power supply from your terminal.**
 
-One small binary for the DC310S and DC605S over USB. Read voltage and current,
-set limits, switch the output and log to CSV, with guards that keep a mistyped
-number away from your load.
+[![Release](https://img.shields.io/github/v/release/RaulSimpetru/kiprim-rs?color=F5A524)](https://github.com/RaulSimpetru/kiprim-rs/releases)
+[![Homebrew](https://img.shields.io/badge/brew-raulsimpetru%2Ftap%2Fkiprim-F5A524)](https://github.com/RaulSimpetru/homebrew-tap)
+[![Build](https://img.shields.io/github/actions/workflow/status/RaulSimpetru/kiprim-rs/release.yml?label=build)](https://github.com/RaulSimpetru/kiprim-rs/actions)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-~400 KB, no runtime · macOS · Linux · Windows · no driver install · MIT
+One ~400 KB binary for the DC310S and DC605S over USB.<br>
+Read voltage and current, set limits, switch the output and log to CSV,<br>
+with guards that keep a mistyped number away from your load.
 
-[Releases](https://github.com/RaulSimpetru/kiprim-rs/releases) ·
-[Homebrew tap](https://github.com/RaulSimpetru/homebrew-tap) ·
-[Agent skill](skills/kiprim/SKILL.md)
+<img src="docs/demo.gif" alt="kiprim status reading a DC310S, a refused 31 V setpoint, and output on declined at the prompt" width="780">
+
+</div>
 
 ## Install
 
-**macOS (Homebrew)**
+| Platform | |
+|---|---|
+| macOS | `brew install raulsimpetru/tap/kiprim` |
+| Linux x86_64 / ARM64 | static binary from [Releases](https://github.com/RaulSimpetru/kiprim-rs/releases), or the brew line above |
+| Windows | `.zip` from [Releases](https://github.com/RaulSimpetru/kiprim-rs/releases) |
+| Anywhere with Rust | `cargo install --git https://github.com/RaulSimpetru/kiprim-rs` |
 
-```bash
-brew install raulsimpetru/tap/kiprim
-```
+No driver to install: macOS and Linux ship the CH340 driver. On Windows the
+port is `COMn`; pass it with `--port` if it is not found on its own.
 
-Builds from source in a few seconds. Also works with Homebrew on Linux.
+## Quick start
 
-**Linux**
-
-Download `kiprim-<version>-x86_64-unknown-linux-musl.tar.gz` (or `aarch64-…`
-for ARM64, e.g. a Raspberry Pi) from
-[Releases](https://github.com/RaulSimpetru/kiprim-rs/releases), then:
-
-```bash
-tar xzf kiprim-*.tar.gz && sudo mv kiprim /usr/local/bin/
-```
-
-The binaries are static, and the `ch341` driver is in the kernel.
-
-**Windows**
-
-Download `kiprim-<version>-x86_64-pc-windows-msvc.zip` from
-[Releases](https://github.com/RaulSimpetru/kiprim-rs/releases). Windows names
-the port `COMn`; pass it with `--port` if autodetect does not find it.
-
-**Cargo**
-
-```bash
-cargo install --git https://github.com/RaulSimpetru/kiprim-rs
-```
-
-## First run
-
-Plug in the supply. `kiprim` finds its CH340 USB bridge on its own and reads
-the model, so the guards match the hardware.
-
-```console
-$ kiprim status
-IDN         : KIPRIM,DC310S,26280034,FV:V5.2.0
-Model       : DC310S  (guard 30 V / 10 A)
-Port        : /dev/cu.usbserial-110
-Output      : OFF
-Setpoint    : 9.000 V   5.000 A
-Protection  : OVP 9.500 V   OCP 5.200 A
-Measured    : 0.000 V   0.000 A   0.000 W
-```
+Plug in the supply and run `kiprim status`. It finds the CH340 USB bridge and
+reads the model, so the guards match the hardware.
 
 Set protection first, then the setpoints, then switch on:
 
@@ -110,7 +84,8 @@ higher.
 
 Tested on a DC310S on macOS. An unknown model is guarded at 30 V / 5 A.
 
-## Protocol
+<details>
+<summary><b>Protocol</b>, for writing your own driver</summary>
 
 CH340 USB serial (VID `1A86`, PID `7523`), 115200 baud 8N1. Commands end in
 LF, replies in CR LF. Case-insensitive; a bad command returns `ERR`, and set
@@ -119,6 +94,8 @@ commands return nothing.
 Queries: `*idn?` `output?` `voltage?` `current?` `voltage:limit?`
 `current:limit?` `measure:voltage?` `measure:current?` `measure:power?`.
 Sets: `voltage V` `current A` `voltage:limit V` `current:limit A` `output 1|0`.
+
+</details>
 
 ## Agent skill
 
